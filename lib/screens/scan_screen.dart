@@ -29,15 +29,19 @@ class _ScanScreenState extends State<ScanScreen> {
     try {
       cameras = await availableCameras();
       if (cameras.isEmpty) return;
-      _controller = CameraController(cameras[0], ResolutionPreset.medium, enableAudio: false);
+      _controller = CameraController(
+        cameras[0],
+        ResolutionPreset.medium,
+        enableAudio: false,
+      );
       _initializeControllerFuture = _controller.initialize();
       await _initializeControllerFuture;
       if (mounted) setState(() {});
     } catch (e) {
-      // handle camera init error if needed
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error initializing camera: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error initializing camera: $e')),
+        );
       }
     }
   }
@@ -66,7 +70,9 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Memproses OCR, mohon tunggu...'), duration: Duration(seconds: 2)),
+          content: Text('Memproses OCR, mohon tunggu...'),
+          duration: Duration(seconds: 2),
+        ),
       );
 
       final XFile image = await _controller.takePicture();
@@ -79,17 +85,38 @@ class _ScanScreenState extends State<ScanScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error saat mengambil/memproses foto: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pemindaian Gagal! Periksa Izin Kam- era atau coba lagi.')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_initializeControllerFuture == null || (_controller.value.isInitialized == false)) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_initializeControllerFuture == null || !_controller.value.isInitialized) {
+      // 🔹 Tampilan loading sesuai instruksi
+      return Scaffold(
+        backgroundColor: Colors.grey[900],
+        body: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(color: Colors.yellow),
+              SizedBox(height: 16),
+              Text(
+                'Memuat Kamera... Harap tunggu.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
+    // 🔹 Tampilan utama setelah kamera siap
     return Scaffold(
       appBar: AppBar(title: const Text('Kamera OCR')),
       body: Column(
